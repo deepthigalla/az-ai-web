@@ -1,5 +1,3 @@
-# main.py
-
 from fastapi import FastAPI, Request
 from langgraph.graph import StateGraph
 from langchain.chat_models import AzureChatOpenAI
@@ -16,19 +14,23 @@ llm = AzureChatOpenAI(
     deployment_name=os.environ["AZURE_OPENAI_DEPLOYMENT"]
 )
 
-# Define your LangGraph node
+# LangGraph Node
 def respond(state):
     message = state["message"]
     response = llm([HumanMessage(content=message)])
     return {"message": response.content}
 
-# Build LangGraph
+# LangGraph setup
 builder = StateGraph()
 builder.add_node("response", respond)
 builder.set_entry_point("response")
 graph = builder.compile()
 
-# API route
+# Routes
+@app.get("/")
+def root():
+    return {"status": "✅ LangGraph API is running!"}
+
 @app.post("/invoke")
 async def invoke(request: Request):
     data = await request.json()
